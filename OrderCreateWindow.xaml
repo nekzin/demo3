@@ -1,0 +1,60 @@
+﻿<Window x:Class="demo3.OrderCreateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Новый заказ" Height="500" Width="700">
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Товары -->
+        <GroupBox Header="Товары" Grid.Column="0">
+            <ListBox x:Name="ProductsList">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Артикул}" Width="80"/>
+                            <TextBlock Text="{Binding ОписаниеТовара}" Width="150"/>
+                            <TextBlock Text="{Binding Цена}" Width="60"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </GroupBox>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5">
+            <Button x:Name="BtnAddToCart" Content="→" Click="BtnAddToCart_Click" Height="30" Width="40" Margin="5"/>
+            <Button x:Name="BtnRemoveFromCart" Content="←" Click="BtnRemoveFromCart_Click" Height="30" Width="40" Margin="5"/>
+        </StackPanel>
+
+        <!-- Корзина -->
+        <StackPanel Grid.Column="2">
+            <GroupBox Header="Корзина">
+                <ListBox x:Name="CartItemsList">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Товар.Артикул}" Width="80"/>
+                                <TextBlock Text="{Binding Количество}" Width="50"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </GroupBox>
+
+            <Label Content="Пункт выдачи:"/>
+            <ComboBox x:Name="PickupPointCombo" Height="30" Margin="0,5"/>
+
+            <Label Content="Дата доставки:"/>
+            <DatePicker x:Name="DeliveryDatePicker" Height="30" Margin="0,5"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20">
+                <Button x:Name="BtnPlaceOrder" Content="Оформить" Click="BtnPlaceOrder_Click" Width="80" Height="30" Margin="5"/>
+                <Button Content="Отмена" Click="BtnCancel_Click" Width="80" Height="30" Margin="5"/>
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

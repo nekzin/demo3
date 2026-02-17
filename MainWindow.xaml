@@ -1,0 +1,134 @@
+﻿<Window x:Class="demo3.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:demo3.Converters"
+        xmlns:local="clr-namespace:demo3"
+        Title="Система управления товарами" Height="700" Width="1000"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Шапка -->
+            <RowDefinition Height="Auto"/>
+            <!-- Панель поиска и фильтров -->
+            <RowDefinition Height="*"/>
+            <!-- Список товаров -->
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <DockPanel Background="#7FFF00" LastChildFill="False">
+            <Button Content="← Назад" 
+                    Click="BtnBack_Click" 
+                    HorizontalAlignment="Left" 
+                    Margin="10"
+                    Visibility="{Binding ShowBackButton, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock x:Name="txtCurrentUser" 
+                       VerticalAlignment="Center" 
+                       Margin="10" 
+                       FontWeight="Bold"
+                       DockPanel.Dock="Left"/>
+            <Button Content="Выход" 
+                    Click="BtnLogout_Click" 
+                    HorizontalAlignment="Right" 
+                    Margin="10"/>
+            <Button Content="Заказы"
+        Click="BtnViewOrders_Click"
+        Visibility="{Binding IsManagerOrAdmin, Converter={StaticResource BoolToVis}}"
+        Margin="5" Padding="5,2"/>
+            <Button Content="Оформить заказ" Click="BtnCreateOrder_Click" Visibility="{Binding IsManagerOrAdmin, Converter={StaticResource BoolToVis}}" Height="25" />
+        </DockPanel>
+
+        <!-- Панель поиска и сортировки -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10" x:Name="SearchPanel">
+            <TextBlock Text="Поиск:" 
+                       VerticalAlignment="Center" 
+                       Margin="0,0,5,0"/>
+            <TextBox x:Name="SearchBox" 
+                     Width="250" 
+                     TextChanged="SearchBox_TextChanged"
+                     ToolTip="Введите текст для поиска по названию, категории, описанию, производителю или поставщику"/>
+
+            <TextBlock Text="Фильтр по поставщику:" 
+                       VerticalAlignment="Center" 
+                       Margin="10,0,5,0"/>
+            <ComboBox x:Name="SupplierFilter" 
+                      Margin="0,0,10,0" 
+                      SelectionChanged="SupplierFilter_SelectionChanged" 
+                      MinWidth="150"
+                      ToolTip="Выберите поставщика для фильтрации. 'Все поставщики' сбрасывает фильтр.">
+                
+            </ComboBox>
+
+            <TextBlock Text="Сортировка по количеству:" 
+                       VerticalAlignment="Center" 
+                       Margin="0,0,5,0"/>
+            <ComboBox x:Name="SortCombo" 
+                      Width="150"
+                      SelectionChanged="SortCombo_SelectionChanged"
+                      ToolTip="Выберите порядок сортировки по количеству на складе">
+                <ComboBoxItem Content="По возрастанию" IsSelected="True"/>
+                <ComboBoxItem Content="По убыванию"/>
+            </ComboBox>
+
+            <Button x:Name="BtnAdd" 
+                    Content="Добавить товар" 
+                    Click="BtnAdd_Click" 
+                    Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVis}}" 
+                    Margin="10,0"
+                    Style="{StaticResource AccentButton}"/>
+        </StackPanel>
+
+        <!-- Список товаров -->
+        <ListView x:Name="ProductsList" 
+                  Grid.Row="2" 
+                  ItemsSource="{Binding FilteredProducts}" 
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  Margin="0,10,0,0"
+                  MouseDoubleClick="ProductsList_MouseDoubleClick"
+                  SelectionMode="Single">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="5" Padding="10" Background="{Binding BackgroundColor}"
+                            HorizontalAlignment="Stretch">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Image Grid.Column="0" 
+                                   Source="{Binding ImageSource}" 
+                                   Width="80" Height="80" 
+                                   Stretch="Uniform" 
+                                   Margin="0,0,10,0"/>
+                            <StackPanel Grid.Column="1" Margin="0,0,0,0">
+                                <TextBlock>
+                                    <Run Text="{Binding Category, Mode=OneWay}" FontWeight="Bold"/> | 
+                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="Bold"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Description, StringFormat='Описание: {0}', Mode=OneWay}" Margin="0,5,0,0"/>
+                                <TextBlock Text="{Binding Manufacturer, StringFormat='Производитель: {0}', Mode=OneWay}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding Supplier, StringFormat='Поставщик: {0}', Mode=OneWay}" Margin="0,2,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                    <TextBlock Text="{Binding Price, StringFormat='Цена: {0:C}', Mode=OneWay}"
+                                               TextDecorations="{Binding PriceDecoration, Mode=OneWay}"
+                                               Foreground="{Binding PriceColor, Mode=OneWay}"/>
+                                    <TextBlock Text="{Binding FinalPrice, StringFormat=' → {0:C}', Mode=OneWay}"
+                                               Visibility="{Binding FinalPriceVisibility, Mode=OneWay}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Unit, StringFormat='Единица измерения: {0}', Mode=OneWay}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding Stock, StringFormat='Количество на складе: {0}', Mode=OneWay}" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding Discount, StringFormat={}{0:F1}%, Mode=OneWay}" Foreground="Red"
+                                           FontWeight="Bold" Margin="0,2,0,0" TextAlignment="Right" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Window>
